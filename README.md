@@ -7,7 +7,7 @@
 - **顶栏**：官方企微图标 +「企业微信」；话题页路径为 `知识库 › 分类 › 标题`；标签页标题跟文档名走。
 - **色彩**：浅色跟企微网页；深色跟 GitHub Primer `dark_dimmed`（`#212830`）+ 智能文档蓝。
 - **架构**：不把回复搬出 `.post-stream`，不破坏 Discourse 虚拟滚动（只让主帖免于 cloak）和无限加载。
-- **标签页**：后台标签页里 Discourse 改写标题也会被立刻改回，标签栏不露「LINUX DO」。
+- **标签页**：Discourse 写标题（切焦点、首页来新话题、路由切换）时先换成伪装标题再进 DOM，标签栏不闪「LINUX DO」。
 
 ## 效果图
 
@@ -45,7 +45,7 @@
 2. 打开 [`linuxdo-wecom.user.js`](./linuxdo-wecom.user.js)，点 **Raw** 后按提示安装。
 3. 访问 <https://linux.do/>。
 
-当前安装包版本 **2.0.8**。改 `wecom-*.mjs` / `wecom-style.css` 后必须重新构建再装：
+当前安装包版本 **2.0.9**。改 `wecom-*.mjs` / `wecom-style.css` 后必须重新构建再装：
 
 ```bash
 npm test

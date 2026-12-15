@@ -139,22 +139,54 @@ export function makeTopicContext(document) {
   context.textContent = topicContextText(categoryText || null, title);
 }
 
+// 返回伪装后的标签页标题；话题页拿不到标题时返回 null（保持原值）
+export function documentTitleFor(document, isTopic, raw) {
+  if (!isTopic) return "企业微信";
+  const topicTitle = document.querySelector("#topic-title h1, #topic-title .fancy-title");
+  const rawTitle = topicTitle?.textContent?.trim().replace(/\s+/g, " ") || "";
+  const title = topicTitleFromDocumentTitle(rawTitle || raw);
+  return title ? `${title} - 企业微信` : null;
+}
+
 export function makeDocumentTitle(document, isTopic) {
-  if (isTopic) {
-    const topicTitle = document.querySelector("#topic-title h1, #topic-title .fancy-title");
-    let rawTitle = topicTitle?.textContent?.trim().replace(/\s+/g, " ") || "";
-    let title = topicTitleFromDocumentTitle(rawTitle || document.title);
-    if (title) {
-      const expected = `${title} - 企业微信`;
-      if (document.title !== expected) {
-        document.title = expected;
-      }
-    }
-  } else {
-    if (document.title !== "企业微信") {
-      document.title = "企业微信";
-    }
+  const expected = documentTitleFor(document, isTopic, document.title);
+  if (expected && document.title !== expected) {
+    document.title = expected;
   }
+}
+
+const titleHooked = new WeakSet();
+
+// Discourse 的 document-title 服务在切焦点、首页来新话题、路由切换时直接写 document.title。
+// 只靠 MutationObserver 事后改回，原标题已经进过 <title>，标签栏会在「LINUX DO - …」和伪装标题间闪。
+// 在 setter 里先换成伪装标题，原标题不进 DOM；observer 继续兜底直接改 <title> 节点的写法。
+export function hookTitleSetter(document) {
+  if (titleHooked.has(document)) return false;
+  let proto = Object.getPrototypeOf(document);
+  let desc;
+  while (proto && !(desc = Object.getOwnPropertyDescriptor(proto, "title"))) {
+    proto = Object.getPrototypeOf(proto);
+  }
+  if (typeof desc?.get !== "function" || typeof desc?.set !== "function") return false;
+  titleHooked.add(document);
+  Object.defineProperty(document, "title", {
+    configurable: true,
+    enumerable: desc.enumerable,
+    get() {
+      return desc.get.call(this);
+    },
+    set(value) {
+      let next = value;
+      try {
+        const pathname = document.defaultView?.location?.pathname || "";
+        next = documentTitleFor(document, isTopicPath(pathname), String(value)) ?? value;
+      } catch {
+        /* 伪装失败也要让原写入生效 */
+      }
+      desc.set.call(this, next);
+    }
+  });
+  return true;
 }
 
 const tabWatched = new WeakSet();
@@ -312,6 +344,7 @@ export function bindNavigation(window, document, css) {
 }
 
 export function start(document, css) {
+  runStep(() => hookTitleSetter(document));
   bootstrap(document, css);
   bindNavigation(window, document, css);
   watchTabDisguise(document);

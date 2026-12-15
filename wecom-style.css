@@ -478,10 +478,20 @@ html.wecom-doc-topic .topic-post:has(#post_1)::after {
 html.wecom-doc-topic .container.posts {
   display: flex !important;
   flex-direction: row !important;
-  gap: 32px !important;
+  flex-wrap: wrap !important;
+  gap: 0 32px !important;
   align-items: flex-start !important;
   width: 100% !important;
   position: relative !important;
+}
+
+/* 「正在回复」容器：Discourse 核心用 grid-row: 3 放在帖子流下方；改成 flex 后它 order 为 0、
+   还带 align-self: center，会跑到正文左侧中部并挤窄正文。放回帖子流下方独占一行 */
+html.wecom-doc-topic .container.posts > .topic-footer-presence {
+  order: 3 !important;
+  flex: 1 0 100% !important;
+  align-self: auto !important;
+  min-width: 0 !important;
 }
 
 /* 正文画布 (Main Post Stream) */

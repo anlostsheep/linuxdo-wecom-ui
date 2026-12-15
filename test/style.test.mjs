@@ -165,6 +165,17 @@ describe("wecom-style tokens and layout", () => {
     assert.match(css, /\.topic-map__stats\s*>\s*\.topic-map__users-trigger/);
   });
 
+  it("puts the replying presence below the post stream, not as a left flex column", () => {
+    assert.match(
+      css,
+      /html\.wecom-doc-topic \.container\.posts \{[^}]*flex-wrap:\s*wrap !important/
+    );
+    assert.match(
+      css,
+      /\.container\.posts > \.topic-footer-presence \{[^}]*order:\s*3 !important[^}]*flex:\s*1 0 100% !important[^}]*align-self:\s*auto !important/
+    );
+  });
+
   it("keeps homepage poster avatars on one row instead of wrapping the fifth", () => {
     assert.match(css, /\.topic-list\s+\.posters\s+\{[^}]*white-space:\s*nowrap/);
     assert.match(css, /\.topic-list\s+\.posters\s+a\s+\{[^}]*float:\s*none/);
