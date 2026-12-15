@@ -8,6 +8,8 @@
 // @icon         https://linux.do/favicon.ico
 // @grant        none
 // @run-at       document-start
+// @updateURL    https://raw.githubusercontent.com/anlostsheep/linuxdo-wecom-ui/main/linuxdo-wecom.user.js
+// @downloadURL  https://raw.githubusercontent.com/anlostsheep/linuxdo-wecom-ui/main/linuxdo-wecom.user.js
 // ==/UserScript==
 
 (function () {

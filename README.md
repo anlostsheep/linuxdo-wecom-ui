@@ -45,6 +45,8 @@
 2. 打开 [`linuxdo-wecom.user.js`](./linuxdo-wecom.user.js)，点 **Raw** 后按提示安装。
 3. 访问 <https://linux.do/>。
 
+2.0.9 起脚本带 `@updateURL` / `@downloadURL`（`main` 分支 Raw），Tampermonkey 会按版本号自动检查更新；2.0.8 及更早版本没有更新地址，需要手动重装一次。发新版必须改 `@version`，否则已安装的用户收不到更新。
+
 当前安装包版本 **2.0.9**。改 `wecom-*.mjs` / `wecom-style.css` 后必须重新构建再装：
 
 ```bash

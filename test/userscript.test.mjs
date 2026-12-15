@@ -12,6 +12,10 @@ const userscript = readFileSync(
 describe("built userscript", () => {
   it("ships v2.0.9 without leftover left TOC copy", () => {
     assert.match(userscript, /@version\s+2\.0\.9/);
+    const raw = "https://raw.githubusercontent.com/anlostsheep/linuxdo-wecom-ui/main/linuxdo-wecom.user.js";
+    const header = userscript.slice(0, userscript.indexOf("// ==/UserScript=="));
+    assert.ok(header.includes(`// @updateURL    ${raw}`));
+    assert.ok(header.includes(`// @downloadURL  ${raw}`));
     assert.match(userscript, /wecom-doc-theme/);
     assert.match(userscript, /WECOM_BRAND_SVG/);
     assert.match(userscript, /wecom-doc-icon/);
